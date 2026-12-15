@@ -13,6 +13,14 @@ router.post("/register", async (req: Request, res: Response) => {
       res.status(400).json({ error: "Name, email and password are required" })
       return
     }
+    if (typeof name !== "string" || typeof email !== "string" || typeof password !== "string") {
+      res.status(400).json({ error: "Invalid input types" })
+      return
+    }
+    if (name.length > 100 || email.length > 100 || password.length > 128) {
+      res.status(400).json({ error: "Input too long" })
+      return
+    }
 
     const exists = await User.findOne({ email })
     if (exists) {

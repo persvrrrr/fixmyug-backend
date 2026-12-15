@@ -2,6 +2,7 @@ import { Router } from "express"
 import type { Response } from "express"
 import Report from "../models/Report.ts"
 import { protect, restrictTo, type AuthRequest } from "../middleware/auth.ts"
+import { isValidId } from "../utils/validate.ts"
 
 const router = Router()
 
@@ -35,8 +36,26 @@ router.get("/", async (req: AuthRequest, res: Response) => {
   }
 })
 
+router.get("/stats/overview", protect, restrictTo("admin"), async (_req: AuthRequest, res: Response) => {
+  try {
+    const [total, pending, inProgress, resolved] = await Promise.all([
+      Report.countDocuments(),
+      Report.countDocuments({ status: "pending" }),
+      Report.countDocuments({ status: "in-progress" }),
+      Report.countDocuments({ status: "resolved" }),
+    ])
+    res.json({ total, pending, inProgress, resolved })
+  } catch {
+    res.status(500).json({ error: "Failed to get stats" })
+  }
+})
+
 router.get("/:id", async (req: AuthRequest, res: Response) => {
   try {
+    if (!isValidId(req.params.id)) {
+      res.status(400).json({ error: "Invalid report ID" })
+      return
+    }
     const report = await Report.findById(req.params.id)
       .populate("category", "name icon")
       .populate("building", "name code campus")
@@ -147,18 +166,5 @@ router.delete("/:id", protect, async (req: AuthRequest, res: Response) => {
   }
 })
 
-router.get("/stats/overview", protect, restrictTo("admin"), async (_req: AuthRequest, res: Response) => {
-  try {
-    const [total, pending, inProgress, resolved] = await Promise.all([
-      Report.countDocuments(),
-      Report.countDocuments({ status: "pending" }),
-      Report.countDocuments({ status: "in-progress" }),
-      Report.countDocuments({ status: "resolved" }),
-    ])
-    res.json({ total, pending, inProgress, resolved })
-  } catch {
-    res.status(500).json({ error: "Failed to get stats" })
-  }
-})
 
 export default router
