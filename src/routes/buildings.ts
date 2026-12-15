@@ -1,0 +1,57 @@
+import { Router } from "express"
+import type { Response } from "express"
+import Building from "../models/Building.ts"
+import { protect, restrictTo, type AuthRequest } from "../middleware/auth.ts"
+
+const router = Router()
+
+router.get("/", async (_req: AuthRequest, res: Response) => {
+  try {
+    const buildings = await Building.find().sort({ name: 1 })
+    res.json(buildings)
+  } catch {
+    res.status(500).json({ error: "Failed to fetch buildings" })
+  }
+})
+
+router.post("/", protect, restrictTo("admin"), async (req: AuthRequest, res: Response) => {
+  try {
+    const { name, code, campus, floors } = req.body
+    if (!name || !code) {
+      res.status(400).json({ error: "Building name and code are required" })
+      return
+    }
+    const building = await Building.create({ name, code, campus, floors })
+    res.status(201).json(building)
+  } catch {
+    res.status(500).json({ error: "Failed to create building" })
+  }
+})
+
+router.put("/:id", protect, restrictTo("admin"), async (req: AuthRequest, res: Response) => {
+  try {
+    const building = await Building.findByIdAndUpdate(req.params.id, req.body, { new: true })
+    if (!building) {
+      res.status(404).json({ error: "Building not found" })
+      return
+    }
+    res.json(building)
+  } catch {
+    res.status(500).json({ error: "Failed to update building" })
+  }
+})
+
+router.delete("/:id", protect, restrictTo("admin"), async (req: AuthRequest, res: Response) => {
+  try {
+    const building = await Building.findByIdAndDelete(req.params.id)
+    if (!building) {
+      res.status(404).json({ error: "Building not found" })
+      return
+    }
+    res.status(204).end()
+  } catch {
+    res.status(500).json({ error: "Failed to delete building" })
+  }
+})
+
+export default router
