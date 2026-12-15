@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "node --watch --env-file=.env src/index.ts",
-    "start": "node --env-file=.env src/index.ts",
+    "start": "node src/index.ts",
+    "start:local": "node --env-file=.env src/index.ts",
     "typecheck": "tsc --noEmit"
   },
   "repository": {
