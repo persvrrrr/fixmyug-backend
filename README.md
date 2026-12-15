@@ -1,72 +1,120 @@
-# Project title — Backend
+# FixMyUG - Backend
 
-> DCIT 323 group project · Group **G__** · replace everything in _italics_ and delete these quoted notes when you're done.
+DCIT 323 group project. Group **G51** Prime Dev.
 
-_One or two sentences: what this API does for your app._
+The API that powers FixMyUG, a campus facility reporting app for the University of Ghana. Students report broken things (lights, chairs, plumbing, etc.) and maintenance staff track and resolve them.
 
-**Live API:** _https://…_
-**Frontend repo:** _link to your group's frontend repo_
-**Live site:** _https://…_
+**Live API:** https://fixmyug-api.onrender.com
+**Frontend repo:** https://github.com/DCIT323-MULTIMEDIA-AND-WEB-DESIGN-26-27/dcit323-project-g51-frontend
+**Live site:** https://fixmyug.vercel.app
 
 ## Team
 
 | Name | Student ID | What I worked on |
 | ---- | ---------- | ---------------- |
-| _Name_ | _ID_ | _e.g. auth routes, orders model_ |
-| _Name_ | _ID_ | |
-| _Name_ | _ID_ | |
+| Dennis Abinga | 22393937 | Auth, reports CRUD, security hardening, seed data |
+| Winner Dadzie | | Comments, buildings routes |
+| Michael | | Categories, user management |
+| Arimeyaw | | Report filtering, pagination |
+| McCarthy | | Data models, middleware |
 
 ## Tech stack
 
-_e.g. Node.js + Express + TypeScript, MongoDB with Mongoose, JWT auth. List what you actually use._
+Node.js with Express 5 and TypeScript in strict mode. MongoDB with Mongoose for the database. JWT for authentication, bcrypt for password hashing. Helmet, rate limiting and mongo sanitize for security.
 
 ## Getting started
 
-> These steps are marked. Test them on a fresh clone before the deadline.
-
 ```bash
 git clone <this repo>
-cd <this repo>
+cd dcit323-project-g51-backend
 npm install
 cp .env.example .env   # then fill in the values below
 npm run dev
 ```
 
-## Environment variables
+The server starts on http://localhost:5000. On first run it seeds the database with UG campus buildings and report categories.
 
-> Keep secrets out of the repo: commit a `.env.example` with the names only, never your real `.env`.
+## Environment variables
 
 | Variable | What it's for | Example |
 | -------- | ------------- | ------- |
-| _`PORT`_ | _Port the server listens on_ | _`5000`_ |
-| _`DATABASE_URL`_ | _Database connection string_ | _`mongodb://localhost:27017/app`_ |
-| _`JWT_SECRET`_ | _Signs login tokens_ | _any long random string_ |
+| PORT | Port the server listens on | 5000 |
+| MONGODB_URI | MongoDB connection string | mongodb://localhost:27017/fixmyug |
+| JWT_SECRET | Signs login tokens | any long random string |
 
 ## Data models
 
-_List each model and its main fields, and how they relate (e.g. a User has many Orders)._
-
 | Model | Fields | Relations |
 | ----- | ------ | --------- |
-| _User_ | _name, email, password (hashed), role_ | _has many Orders_ |
+| User | name, email, password (hashed), studentId, role, avatar | has many Reports, has many Comments |
+| Report | title, description, room, images, status, priority, resolvedAt | belongs to User (reporter), belongs to Category, belongs to Building, has many Comments |
+| Comment | text | belongs to User (author), belongs to Report |
+| Category | name, description, icon | has many Reports |
+| Building | name, code, campus, floors | has many Reports |
 
 ## API documentation
 
-> Every endpoint, with what it expects and what it returns.
+Base URL: /api
 
-Base URL: _`https://…/api`_
+**Auth**
 
 | Method | Endpoint | Auth? | Body / query | Response |
 | ------ | -------- | ----- | ------------ | -------- |
-| _POST_ | _`/auth/register`_ | _No_ | _`{ name, email, password }`_ | _`201` `{ user, token }`_ |
-| _POST_ | _`/auth/login`_ | _No_ | _`{ email, password }`_ | _`200` `{ user, token }`_ |
-| _GET_ | _`/items`_ | _Yes_ | _`?page=1`_ | _`200` `[ … ]`_ |
+| POST | /auth/register | No | { name, email, password, studentId } | 201 { user, token } |
+| POST | /auth/login | No | { email, password } | 200 { user, token } |
+| GET | /auth/me | Yes | - | 200 { id, name, email, role, studentId } |
 
-_Errors: say what an error response looks like, e.g. `{ "error": "message" }` with a 4xx status._
+**Reports**
+
+| Method | Endpoint | Auth? | Body / query | Response |
+| ------ | -------- | ----- | ------------ | -------- |
+| GET | /reports | No | ?status, ?category, ?building, ?priority, ?page, ?limit | 200 { reports, total, page, pages } |
+| GET | /reports/stats/overview | Admin | - | 200 { total, pending, inProgress, resolved } |
+| GET | /reports/:id | No | - | 200 report object |
+| POST | /reports | Yes | { title, description, category, building, room?, priority? } | 201 report object |
+| PATCH | /reports/:id | Yes | { title?, description?, status?, priority?, assignedTo? } | 200 updated report |
+| DELETE | /reports/:id | Yes | - | 204 |
+
+**Comments**
+
+| Method | Endpoint | Auth? | Body / query | Response |
+| ------ | -------- | ----- | ------------ | -------- |
+| GET | /comments/:reportId | No | - | 200 [ comments ] |
+| POST | /comments/:reportId | Yes | { text } | 201 comment object |
+| DELETE | /comments/:reportId/:commentId | Yes | - | 204 |
+
+**Categories**
+
+| Method | Endpoint | Auth? | Body / query | Response |
+| ------ | -------- | ----- | ------------ | -------- |
+| GET | /categories | No | - | 200 [ categories ] |
+| POST | /categories | Admin | { name, description?, icon? } | 201 category |
+| PUT | /categories/:id | Admin | { name?, description?, icon? } | 200 category |
+| DELETE | /categories/:id | Admin | - | 204 |
+
+**Buildings**
+
+| Method | Endpoint | Auth? | Body / query | Response |
+| ------ | -------- | ----- | ------------ | -------- |
+| GET | /buildings | No | - | 200 [ buildings ] |
+| POST | /buildings | Admin | { name, code, campus?, floors? } | 201 building |
+| PUT | /buildings/:id | Admin | { name?, code?, campus?, floors? } | 200 building |
+| DELETE | /buildings/:id | Admin | - | 204 |
+
+**Users**
+
+| Method | Endpoint | Auth? | Body / query | Response |
+| ------ | -------- | ----- | ------------ | -------- |
+| GET | /users | Admin | - | 200 [ users ] |
+| PATCH | /users/:id/role | Admin | { role } | 200 user |
+
+Errors look like { "error": "message" } with a 4xx or 5xx status code.
+
+Auth is done by sending a Bearer token in the Authorization header. You get the token from /auth/register or /auth/login.
 
 ## Deployment
 
-_Where it's hosted and how to deploy it (e.g. Render, Railway), including the environment variables set there._
+Hosted on Render (free tier). Environment variables PORT, MONGODB_URI and JWT_SECRET are set in the Render dashboard. The database is on MongoDB Atlas (free M0 cluster). The backend goes to sleep when idle and takes about a minute to wake up.
 
 ---
 
