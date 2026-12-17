@@ -31,6 +31,10 @@ router.patch("/:id/role", protect, restrictTo("admin"), async (req: AuthRequest,
       res.status(400).json({ error: "Valid role is required (student, admin, maintenance)" })
       return
     }
+    if (req.params.id === req.user!.id) {
+      res.status(400).json({ error: "You cannot change your own role" })
+      return
+    }
     const user = await User.findByIdAndUpdate(req.params.id, { role }, { new: true })
     if (!user) {
       res.status(404).json({ error: "User not found" })
