@@ -5,12 +5,28 @@ import { protect, restrictTo, type AuthRequest } from "../middleware/auth.ts"
 
 const router = Router()
 
-router.get("/", async (_req: AuthRequest, res: Response) => {
+router.get("/", async (req: AuthRequest, res: Response) => {
   try {
-    const buildings = await Building.find().sort({ name: 1 })
+    const { campus } = req.query
+    const filter: Record<string, unknown> = {}
+    if (campus) filter.campus = campus
+    const buildings = await Building.find(filter).sort({ name: 1 })
     res.json(buildings)
   } catch {
     res.status(500).json({ error: "Failed to fetch buildings" })
+  }
+})
+
+router.get("/:id", async (req: AuthRequest, res: Response) => {
+  try {
+    const building = await Building.findById(req.params.id)
+    if (!building) {
+      res.status(404).json({ error: "Building not found" })
+      return
+    }
+    res.json(building)
+  } catch {
+    res.status(500).json({ error: "Failed to fetch building" })
   }
 })
 
@@ -19,6 +35,11 @@ router.post("/", protect, restrictTo("admin"), async (req: AuthRequest, res: Res
     const { name, code, campus, floors } = req.body
     if (!name || !code) {
       res.status(400).json({ error: "Building name and code are required" })
+      return
+    }
+    const existing = await Building.findOne({ code })
+    if (existing) {
+      res.status(409).json({ error: "A building with that code already exists" })
       return
     }
     const building = await Building.create({ name, code, campus, floors })
