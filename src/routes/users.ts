@@ -47,3 +47,4 @@ router.patch("/:id/role", protect, restrictTo("admin"), async (req: AuthRequest,
 })
 
 export default router
+
