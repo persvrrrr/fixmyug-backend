@@ -16,7 +16,10 @@ const app = express()
 app.use(helmet())
 app.use(cors())
 app.use(express.json({ limit: "1mb" }))
-app.use(mongoSanitize())
+app.use((req, _res, next) => {
+  if (req.body) mongoSanitize.sanitize(req.body)
+  next()
+})
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
