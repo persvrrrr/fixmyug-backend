@@ -31,7 +31,11 @@ const authLimiter = rateLimit({
 app.use("/api/auth", authLimiter)
 
 app.get("/api/health", (_req, res) => {
-  res.json({ status: "ok" })
+  res.json({
+    status: "ok",
+    uptime: Math.floor(process.uptime()),
+    timestamp: new Date().toISOString(),
+  })
 })
 
 app.use("/api/auth", authRoutes)
