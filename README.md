@@ -4,9 +4,9 @@ DCIT 323 group project. Group **G51** Prime Dev.
 
 The API that powers FixMyUG, a campus facility reporting app for the University of Ghana. Students report broken things (lights, chairs, plumbing, etc.) and maintenance staff track and resolve them.
 
-**Live API:** https://fixmyug-api.onrender.com
+**Live API:** https://fixmyug-backend-1.onrender.com
 **Frontend repo:** https://github.com/DCIT323-MULTIMEDIA-AND-WEB-DESIGN-26-27/dcit323-project-g51-frontend
-**Live site:** https://fixmyug.vercel.app
+**Live site:** https://fixmyug-frontend-alpha.vercel.app
 
 ## Team
 
