@@ -22,13 +22,21 @@ router.get("/", async (req: AuthRequest, res: Response) => {
     const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10))
     const skip = (page - 1) * limit
 
+    const sortOptions: Record<string, Record<string, 1 | -1>> = {
+      newest: { createdAt: -1 },
+      oldest: { createdAt: 1 },
+      priority: { priority: -1, createdAt: -1 },
+    }
+    const sortKey = String(req.query.sort || "newest")
+    const sortOrder = sortOptions[sortKey] || sortOptions.newest
+
     const [reports, total] = await Promise.all([
       Report.find(filter)
         .populate("category", "name icon")
         .populate("building", "name code")
         .populate("reporter", "name email")
         .populate("assignedTo", "name")
-        .sort({ createdAt: -1 })
+        .sort(sortOrder)
         .skip(skip)
         .limit(limit),
       Report.countDocuments(filter),
