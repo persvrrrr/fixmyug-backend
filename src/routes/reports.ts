@@ -13,6 +13,10 @@ router.get("/", async (req: AuthRequest, res: Response) => {
     if (req.query.category) filter.category = req.query.category
     if (req.query.building) filter.building = req.query.building
     if (req.query.priority) filter.priority = req.query.priority
+    if (req.query.q) {
+      const searchRegex = new RegExp(String(req.query.q), "i")
+      filter.$or = [{ title: searchRegex }, { description: searchRegex }]
+    }
 
     const page = Math.max(1, Number(req.query.page) || 1)
     const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10))
