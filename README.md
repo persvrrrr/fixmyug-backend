@@ -13,10 +13,10 @@ The API that powers FixMyUG, a campus facility reporting app for the University 
 | Name | Student ID | What I worked on |
 | ---- | ---------- | ---------------- |
 | Dennis Abinga | 22393937 | Auth, reports CRUD, security hardening, seed data |
-| Winner Dadzie | | Comments, buildings routes |
-| Michael | | Categories, user management |
-| Arimeyaw | | Report filtering, pagination |
-| McCarthy | | Data models, middleware |
+| Winner Dadzie | 22373939 | Comments, buildings routes |
+| Michael Gyebi | 22372114 | Categories, user management |
+| Bartah Mohammed Arimeyaw | 22400499 | Report filtering, pagination |
+| Peter Boame | 22363563 | Data models, middleware |
 
 ## Tech stack
 
