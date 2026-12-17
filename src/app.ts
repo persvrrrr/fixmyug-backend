@@ -10,9 +10,11 @@ import categoryRoutes from "./routes/categories.ts"
 import buildingRoutes from "./routes/buildings.ts"
 import userRoutes from "./routes/users.ts"
 import { notFound, handleErrors } from "./middleware/errors.ts"
+import { requestLogger } from "./middleware/logger.ts"
 
 const app = express()
 
+app.use(requestLogger)
 app.use(helmet())
 app.use(cors())
 app.use(express.json({ limit: "1mb" }))
