@@ -13,10 +13,31 @@ router.get("/", async (req: AuthRequest, res: Response) => {
     if (req.query.category) filter.category = req.query.category
     if (req.query.building) filter.building = req.query.building
     if (req.query.priority) filter.priority = req.query.priority
+    if (req.query.q) {
+      const searchRegex = new RegExp(String(req.query.q), "i")
+      filter.$or = [{ title: searchRegex }, { description: searchRegex }]
+    }
+    if (req.query.createdAfter || req.query.createdBefore) {
+      filter.createdAt = {} as Record<string, Date>
+      if (req.query.createdAfter) {
+        (filter.createdAt as Record<string, Date>).$gte = new Date(String(req.query.createdAfter))
+      }
+      if (req.query.createdBefore) {
+        (filter.createdAt as Record<string, Date>).$lte = new Date(String(req.query.createdBefore))
+      }
+    }
 
     const page = Math.max(1, Number(req.query.page) || 1)
     const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10))
     const skip = (page - 1) * limit
+
+    const sortOptions: Record<string, Record<string, 1 | -1>> = {
+      newest: { createdAt: -1 },
+      oldest: { createdAt: 1 },
+      priority: { priority: -1, createdAt: -1 },
+    }
+    const sortKey = String(req.query.sort || "newest")
+    const sortOrder = sortOptions[sortKey] || sortOptions.newest
 
     const [reports, total] = await Promise.all([
       Report.find(filter)
@@ -24,7 +45,7 @@ router.get("/", async (req: AuthRequest, res: Response) => {
         .populate("building", "name code")
         .populate("reporter", "name email")
         .populate("assignedTo", "name")
-        .sort({ createdAt: -1 })
+        .sort(sortOrder)
         .skip(skip)
         .limit(limit),
       Report.countDocuments(filter),
