@@ -71,6 +71,9 @@ router.delete("/:reportId/:commentId", protect, async (req: AuthRequest, res: Re
     }
 
     await comment.deleteOne()
+    await Report.findByIdAndUpdate(req.params.reportId, {
+      \$inc: { commentCount: -1 },
+    })
     res.status(204).end()
   } catch {
     res.status(500).json({ error: "Failed to delete comment" })
