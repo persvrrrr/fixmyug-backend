@@ -14,11 +14,29 @@ router.get("/", async (_req: AuthRequest, res: Response) => {
   }
 })
 
+router.get("/:id", async (req: AuthRequest, res: Response) => {
+  try {
+    const category = await Category.findById(req.params.id)
+    if (!category) {
+      res.status(404).json({ error: "Category not found" })
+      return
+    }
+    res.json(category)
+  } catch {
+    res.status(500).json({ error: "Failed to fetch category" })
+  }
+})
+
 router.post("/", protect, restrictTo("admin"), async (req: AuthRequest, res: Response) => {
   try {
     const { name, description, icon } = req.body
     if (!name) {
       res.status(400).json({ error: "Category name is required" })
+      return
+    }
+    const exists = await Category.findOne({ name })
+    if (exists) {
+      res.status(409).json({ error: "Category with this name already exists" })
       return
     }
     const category = await Category.create({ name, description, icon })
