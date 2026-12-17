@@ -99,6 +99,18 @@ router.post("/", protect, async (req: AuthRequest, res: Response) => {
       res.status(400).json({ error: "Title, description, category and building are required" })
       return
     }
+    if (title.length < 5 || title.length > 150) {
+      res.status(400).json({ error: "Title must be between 5 and 150 characters" })
+      return
+    }
+    if (description.length < 10 || description.length > 2000) {
+      res.status(400).json({ error: "Description must be between 10 and 2000 characters" })
+      return
+    }
+    if (priority && !["low", "medium", "high", "critical"].includes(priority)) {
+      res.status(400).json({ error: "Priority must be low, medium, high or critical" })
+      return
+    }
 
     const report = await Report.create({
       title,

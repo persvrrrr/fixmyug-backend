@@ -10,11 +10,16 @@ import categoryRoutes from "./routes/categories.ts"
 import buildingRoutes from "./routes/buildings.ts"
 import userRoutes from "./routes/users.ts"
 import { notFound, handleErrors } from "./middleware/errors.ts"
+import { requestLogger } from "./middleware/logger.ts"
 
 const app = express()
 
+app.use(requestLogger)
 app.use(helmet())
-app.use(cors())
+app.use(cors({
+  origin: process.env.CORS_ORIGIN || "*",
+  credentials: true,
+}))
 app.use(express.json({ limit: "1mb" }))
 app.use((req, _res, next) => {
   if (req.body) mongoSanitize.sanitize(req.body)
@@ -29,7 +34,11 @@ const authLimiter = rateLimit({
 app.use("/api/auth", authLimiter)
 
 app.get("/api/health", (_req, res) => {
-  res.json({ status: "ok" })
+  res.json({
+    status: "ok",
+    uptime: Math.floor(process.uptime()),
+    timestamp: new Date().toISOString(),
+  })
 })
 
 app.use("/api/auth", authRoutes)
