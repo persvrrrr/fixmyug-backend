@@ -25,4 +25,9 @@ const reportSchema = new mongoose.Schema(
   { timestamps: true }
 )
 
+reportSchema.index({ status: 1, category: 1 })
+reportSchema.index({ building: 1, status: 1 })
+reportSchema.index({ reporter: 1, createdAt: -1 })
+reportSchema.index({ title: "text", description: "text" })
+
 export default mongoose.model("Report", reportSchema)
