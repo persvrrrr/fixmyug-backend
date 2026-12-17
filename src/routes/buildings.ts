@@ -37,6 +37,11 @@ router.post("/", protect, restrictTo("admin"), async (req: AuthRequest, res: Res
       res.status(400).json({ error: "Building name and code are required" })
       return
     }
+    const existing = await Building.findOne({ code })
+    if (existing) {
+      res.status(409).json({ error: "A building with that code already exists" })
+      return
+    }
     const building = await Building.create({ name, code, campus, floors })
     res.status(201).json(building)
   } catch {
