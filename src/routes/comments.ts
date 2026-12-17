@@ -25,6 +25,10 @@ router.post("/:reportId", protect, async (req: AuthRequest, res: Response) => {
       res.status(400).json({ error: "Comment text is required" })
       return
     }
+    if (text.length > 1000) {
+      res.status(400).json({ error: "Comment must be under 1000 characters" })
+      return
+    }
 
     const reportId = req.params.reportId as string
     const report = await Report.findById(reportId)
