@@ -17,6 +17,15 @@ router.get("/", async (req: AuthRequest, res: Response) => {
       const searchRegex = new RegExp(String(req.query.q), "i")
       filter.$or = [{ title: searchRegex }, { description: searchRegex }]
     }
+    if (req.query.createdAfter || req.query.createdBefore) {
+      filter.createdAt = {} as Record<string, Date>
+      if (req.query.createdAfter) {
+        (filter.createdAt as Record<string, Date>).$gte = new Date(String(req.query.createdAfter))
+      }
+      if (req.query.createdBefore) {
+        (filter.createdAt as Record<string, Date>).$lte = new Date(String(req.query.createdBefore))
+      }
+    }
 
     const page = Math.max(1, Number(req.query.page) || 1)
     const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10))
