@@ -55,3 +55,4 @@ router.delete("/:id", protect, restrictTo("admin"), async (req: AuthRequest, res
 })
 
 export default router
+
