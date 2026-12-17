@@ -9,6 +9,11 @@ const router = Router()
 router.get("/:reportId", async (req: AuthRequest, res: Response) => {
   try {
     const reportId = req.params.reportId as string
+    const report = await Report.findById(reportId)
+    if (!report) {
+      res.status(404).json({ error: "Report not found" })
+      return
+    }
     const comments = await Comment.find({ report: reportId })
       .populate("author", "name role avatar")
       .sort({ createdAt: 1 })
